@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="amberGlow" cx="68%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#78350f" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#050608" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="lcdGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#a3e635" stop-opacity="0.42"/>
+      <stop offset="65%" stop-color="#4d7c0f" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="blueprintGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#f59e0b" stroke-width="0.6" stroke-opacity="0.09"/>
+    </pattern>
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#050608"/>
+  <rect width="1920" height="1080" fill="url(#amberGlow)"/>
+  <rect width="1920" height="1080" fill="url(#blueprintGrid)"/>
+
+  <!-- Technical Blueprint Coordinate Circles -->
+  <g stroke="#f59e0b" stroke-opacity="0.14" fill="none">
+    <circle cx="1320" cy="520" r="390" stroke-dasharray="6 10"/>
+    <circle cx="1320" cy="520" r="280"/>
+    <line x1="820" y1="520" x2="1820" y2="520" stroke-opacity="0.1"/>
+    <line x1="1320" y1="80" x2="1320" y2="960" stroke-opacity="0.1"/>
+  </g>
+
+  <!-- Handheld Unit A (Left Blueprint Silhouette) -->
+  <g transform="translate(930, 250) rotate(-6)">
+    <rect x="0" y="0" width="270" height="450" rx="22" ry="22" fill="#0b0f17" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="26" y="32" width="218" height="176" rx="10" fill="#111827" stroke="#94a3b8" stroke-opacity="0.3" stroke-width="1.5"/>
+    <rect x="48" y="50" width="174" height="140" fill="url(#lcdGlow)" stroke="#84cc16" stroke-opacity="0.55" stroke-width="1.5"/>
+    <!-- 8-bit Pixel Matrix Hint -->
+    <g fill="#bef264" fill-opacity="0.55">
+      <rect x="116" y="96" width="12" height="12"/>
+      <rect x="128" y="84" width="12" height="12"/>
+      <rect x="140" y="96" width="12" height="12"/>
+      <rect x="128" y="108" width="12" height="12"/>
+      <rect x="82" y="148" width="106" height="6" fill-opacity="0.35"/>
+    </g>
+    <!-- D-Pad & A/B Buttons -->
+    <path d="M 62 276 h 24 v 24 h 24 v 24 h -24 v 24 h -24 v -24 h -24 v -24 h 24 z" fill="none" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="2"/>
+    <circle cx="208" cy="292" r="17" fill="none" stroke="#ef4444" stroke-opacity="0.65" stroke-width="2"/>
+    <circle cx="170" cy="316" r="17" fill="none" stroke="#ef4444" stroke-opacity="0.65" stroke-width="2"/>
+    <rect x="98" y="382" width="32" height="9" rx="4" transform="rotate(-22 98 382)" fill="#475569"/>
+    <rect x="142" y="382" width="32" height="9" rx="4" transform="rotate(-22 142 382)" fill="#475569"/>
+  </g>
+
+  <!-- Handheld Unit B (Right Blueprint Silhouette) -->
+  <g transform="translate(1410, 310) rotate(7)">
+    <rect x="0" y="0" width="270" height="450" rx="22" ry="22" fill="#0b0f17" stroke="#14b8a6" stroke-opacity="0.42" stroke-width="2"/>
+    <rect x="26" y="32" width="218" height="176" rx="10" fill="#111827" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1.5"/>
+    <rect x="48" y="50" width="174" height="140" fill="url(#lcdGlow)" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1.5"/>
+    <path d="M 62 276 h 24 v 24 h 24 v 24 h -24 v 24 h -24 v -24 h -24 v -24 h 24 z" fill="none" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="2"/>
+    <circle cx="208" cy="292" r="17" fill="none" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2"/>
+    <circle cx="170" cy="316" r="17" fill="none" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2"/>
+  </g>
+
+  <!-- Glowing Link Cable Data Stream Connecting Both Handhelds -->
+  <path d="M 1192 410 C 1275 405, 1250 640, 1330 635 C 1405 630, 1345 455, 1418 468"
+        fill="none" stroke="#f59e0b" stroke-width="8" stroke-opacity="0.28" filter="url(#softBlur)"/>
+  <path d="M 1192 410 C 1275 405, 1250 640, 1330 635 C 1405 630, 1345 455, 1418 468"
+        fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="10 8"/>
+  <!-- Data Packets Travelling inside Link Cable -->
+  <circle cx="1256" cy="516" r="6" fill="#fef08a" filter="url(#softBlur)"/>
+  <circle cx="1256" cy="516" r="3.5" fill="#ffffff"/>
+  <circle cx="1366" cy="552" r="6" fill="#5eead4" filter="url(#softBlur)"/>
+  <circle cx="1366" cy="552" r="3.5" fill="#ffffff"/>
+
+  <!-- Archival Blueprint Telemetry Markings -->
+  <g fill="#94a3b8" fill-opacity="0.34" font-family="monospace" font-size="13">
+    <text x="950" y="190">SCHEMATIC // DMG-01 SERIAL LINK PROTOCOL (1996.02.27)</text>
+    <text x="950" y="212">CARTRIDGE ROM: 4 MBIT · SPARE BYTES: 300B [#0151 MEW]</text>
+    <text x="1245" y="685">PACKET EXCHANGE // SYNC CLOCK 8192 HZ</text>
+  </g>
+</svg>

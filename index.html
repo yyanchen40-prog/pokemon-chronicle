@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="从 1996 年两台 Game Boy 的连接线到 1500 亿美元全球第一 IP：Three.js 3D 粒子流与沉浸时间轴交互档案。" />
+  <meta property="og:title" content="宝可梦三十年编年史 (1996–2026) | 交互数据档案" />
+  <meta property="og:description" content="从掌机微光到世界第一IP：跨越九个世代的 3D 粒子流与编年史互动专题。" />
+  <meta property="og:image" content="./img/bg-2026.jpg" />
+  <title>宝可梦三十年编年史 (1996–2026) | ARCHIVE // PKMN-30</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Hidden thumbnail hint for WeChat in-app link sharing -->
+  <div style="position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;">
+    <img src="./img/bg-2026.jpg" alt="宝可梦三十年编年史" />
+  </div>
+  <div id="app">
+    <!-- 1. Fixed Crossfading Dark Archival Backdrop Stage -->
+    <div class="backdrop-stage">
+      <div
+        v-for="bgUrl in uniqueBackdrops"
+        :key="bgUrl"
+        class="backdrop-layer"
+        :class="{ 'is-active': activeBackdrop === bgUrl }"
+        :style="{ backgroundImage: 'url(' + bgUrl + ')' }"
+      ></div>
+      <div class="backdrop-vignette"></div>
+    </div>
+    <div class="wireframe-mesh"></div>
+
+    <!-- 2. Pre-Entry Giant Number Intro Curtain (CGTN .loading-wrap + .intro-wrap) -->
+    <section class="intro-curtain" :class="{ 'is-dismissed': introDismissed }">
+      <div class="intro-top-bar">
+        <div class="brand-code">
+          <span class="pulse-dot"></span>
+          <span>{{ DATA.meta.brandCode }}</span>
+        </div>
+        <div class="intro-lang-switch">
+          <button class="lang-pill" :class="{ active: lang === 'zh' }" @click="setLang('zh')">中文</button>
+          <button class="lang-pill" :class="{ active: lang === 'en' }" @click="setLang('en')">English</button>
+        </div>
+      </div>
+
+      <div class="intro-center">
+        <div class="intro-giant-num">{{ DATA.meta.introBigNumber }}</div>
+        <div class="intro-sub-num">{{ DATA.meta.introSubNumber }}</div>
+        <h1 class="intro-title">{{ t(DATA.meta.title) }}</h1>
+        <p class="intro-desc">{{ t(DATA.meta.subtitle) }}</p>
+        <button class="enter-archive-btn" @click="enterArchive(true)">
+          <span>{{ t(DATA.meta.enterBtn) }}</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div class="intro-foot-note">
+        INTERACTIVE DATA CHRONICLE PROTOTYPE · THREE.JS + GSAP + ECHARTS
+      </div>
+    </section>
+
+    <!-- 3. Persistent Top Navigation Bar -->
+    <header class="top-nav" v-show="introDismissed">
+      <div class="nav-brand" @click="reopenIntro">
+        <div class="brand-code">
+          <span class="pulse-dot"></span>
+          <span>{{ DATA.meta.brandCode }}</span>
+        </div>
+        <span class="nav-title-short">{{ t(DATA.meta.title) }}</span>
+      </div>
+
+      <div class="nav-controls">
+        <button class="nav-btn" :class="{ 'is-on': bgmOn }" @click="toggleBgm" title="Ambient Soundtrack">
+          <span class="eq-bars">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span>{{ lang === 'zh' ? (bgmOn ? '氛围音: 开' : '氛围音: 关') : (bgmOn ? 'BGM: ON' : 'BGM: OFF') }}</span>
+        </button>
+        <button class="nav-btn" @click="toggleLang">
+          <span>{{ lang === 'zh' ? '中 / EN' : 'EN / 中' }}</span>
+        </button>
+        <button class="nav-btn" @click="reopenIntro" :title="lang === 'zh' ? '返回序言' : 'Back to Intro'">
+          <span>⌂</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4. Top-Left Live Contextual Info Panel (CGTN .info-panel) -->
+    <aside class="info-panel" v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
+      <div class="info-panel-top">
+        <span class="cat-badge" :class="activeSection.cat">{{ t(activeCategory) }}</span>
+        <span class="info-date">{{ t(activeSection.date) }}</span>
+      </div>
+      <div class="info-title">{{ t(activeSection.title) }}</div>
+      <div class="info-loc">
+        <span>⌖</span>
+        <span>{{ t(activeSection.location) }}</span>
+      </div>
+    </aside>
+
+    <!-- 5. Left Collapsible Vertical Year Timeline (CGTN .time-wrap) -->
+    <nav class="timeline-rail" v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
+      <div
+        v-for="grp in yearGroups"
+        :key="grp.year"
+        class="tl-year-group"
+        :class="{ 'is-active': activeYear === grp.year }"
+      >
+        <button class="tl-year-btn" @click="scrollToYear(grp.year)">
+          <span>{{ grp.year }}</span>
+        </button>
+        <div v-if="activeYear === grp.year" class="tl-dots">
+          <button
+            v-for="item in grp.items"
+            :key="item.id"
+            class="tl-dot"
+            :class="{ 'is-current': activeSectionId === item.id }"
+            @click="scrollToId(item.id)"
+          >
+            <span class="tl-dot-circle" :class="item.cat"></span>
+            <span class="tl-dot-label">{{ t(item.title) }}</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 6. Main Scrollable Narrative -->
+    <main>
+      <!-- Prelude A: Three.js WebGL 3D Multi-Stream Particle Helix -->
+      <section class="hero-3d-section" id="hero-section">
+        <div id="hero-canvas"></div>
+        <div id="hero-labels"></div>
+
+        <div class="hero-header-overlay">
+          <div class="hero-kicker">WEBGL 3D TEMPORAL PARTICLE STREAM // 1996 — 2026</div>
+          <h2 class="hero-heading">{{ t(DATA.hero3D.heading) }}</h2>
+          <p class="hero-subcaption">{{ t(DATA.hero3D.caption) }}</p>
+        </div>
+
+        <div class="hero-bottom-overlay">
+          <div class="stream-legend">
+            <div v-for="st in DATA.hero3D.streams" :key="st.key" class="legend-item">
+              <span class="legend-swatch" :style="{ backgroundColor: st.color, boxShadow: '0 0 10px ' + st.color }"></span>
+              <span>{{ t(st) }}</span>
+            </div>
+          </div>
+
+          <div class="scroll-cue" @click="scrollToMacro">
+            <span>{{ t(DATA.meta.scrollHint) }}</span>
+            <div class="scroll-chevron"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prelude B: Macro Volume Grid & Franchise Revenue Comparison -->
+      <section class="macro-section" id="macro-section">
+        <div class="macro-head">
+          <h2>{{ t(DATA.macroPrelude.title) }}</h2>
+          <p>{{ t(DATA.macroPrelude.subtitle) }}</p>
+        </div>
+
+        <div class="pillar-grid">
+          <div v-for="(p, idx) in DATA.macroPrelude.pillars" :key="idx" class="pillar-card">
+            <div class="pillar-num" :style="{ color: p.color }">
+              {{ lang === 'en' ? p.numEn : p.num }}
+            </div>
+            <div class="pillar-unit">{{ t(p.unit) }}</div>
+            <div class="pillar-cells">
+              <span
+                v-for="n in p.cells"
+                :key="n"
+                class="pillar-cell"
+                :style="{ backgroundColor: p.color }"
+              ></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="franchise-compare-box">
+          <h3>{{ t(DATA.macroPrelude.franchiseBars.heading) }}</h3>
+          <div
+            v-for="(item, idx) in DATA.macroPrelude.franchiseBars.items"
+            :key="idx"
+            class="f-bar-row"
+          >
+            <div class="f-bar-meta">
+              <span class="f-bar-name" :class="{ 'is-top': item.highlight }">{{ t(item) }}</span>
+              <span class="f-bar-val" :style="{ color: item.highlight ? '#f59e0b' : '#cbd5e1' }">
+                ${{ item.val.toFixed(1) }}B{{ item.highlight ? '+' : '' }}
+              </span>
+            </div>
+            <div class="f-bar-track">
+              <div
+                class="f-bar-fill"
+                :class="{ 'is-top': item.highlight }"
+                :style="{
+                  width: macroBarsTriggered ? ((item.val / item.max) * 100).toFixed(1) + '%' : '0%',
+                  backgroundColor: item.highlight ? undefined : item.color
+                }"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chronological Timeline Stream (1996 -> 2026) -->
+      <div class="timeline-stream" id="timeline-stream">
+        <section
+          v-for="sec in DATA.sections"
+          :key="sec.id"
+          :id="sec.id"
+          class="chronicle-section"
+        >
+          <!-- Template 1: Full-Screen Era Chapter Divider -->
+          <div v-if="sec.template === 'divider'" class="chapter-divider-card">
+            <div class="chapter-kicker">{{ t(sec.date) }} · {{ t(sec.location) }}</div>
+            <h2 class="chapter-title">{{ t(sec.title) }}</h2>
+            <div class="chapter-line"></div>
+            <p class="chapter-summary">{{ t(sec.summary) }}</p>
+          </div>
+
+          <!-- Template 2: Frosted Card + 4-Slide Archival Reaction Carousel -->
+          <article v-else-if="sec.template === 'carousel-card'" class="event-card" :class="'cat-' + sec.cat">
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-date">{{ t(sec.date) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+
+            <div class="quote-carousel" v-if="sec.quotes && sec.quotes.length">
+              <div class="qc-header">
+                <span class="qc-title">◈ {{ t(sec.quotesTitle) }}</span>
+                <div class="qc-controls">
+                  <button class="qc-arrow" @click="stepQuote(-1, sec.quotes.length)">‹</button>
+                  <button class="qc-arrow" @click="stepQuote(1, sec.quotes.length)">›</button>
+                </div>
+              </div>
+              <p class="qc-text">{{ t(sec.quotes[quoteIndex].text) }}</p>
+              <div class="qc-source">— {{ t(sec.quotes[quoteIndex].source) }}</div>
+              <div class="qc-dots">
+                <button
+                  v-for="(q, qIdx) in sec.quotes"
+                  :key="qIdx"
+                  class="qc-dot"
+                  :class="{ active: quoteIndex === qIdx }"
+                  @click="quoteIndex = qIdx"
+                ></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Template 3: Vintage Archival Dispatch / Note Dossier -->
+          <article v-else-if="sec.template === 'note-card'" class="event-card note-dossier" :class="'cat-' + sec.cat">
+            <div class="dossier-topbar">
+              <span>{{ sec.docCode }}</span>
+              <span>{{ t(sec.date) }}</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+            <div class="archival-stamp">{{ t(sec.stamp) }}</div>
+          </article>
+
+          <!-- Template 4: Audio Voice / 8-Bit Chiptune Telemetry Card -->
+          <article v-else-if="sec.template === 'audio-card'" class="event-card" :class="'cat-' + sec.cat">
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-date">{{ t(sec.date) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+
+            <div
+              class="audio-feature-box"
+              :class="{ 'is-playing': isPlayingSample }"
+              @click="triggerSampleAudio"
+            >
+              <div class="audio-play-icon">
+                <span>{{ isPlayingSample ? '❚❚' : '▶' }}</span>
+              </div>
+              <div class="audio-meta">
+                <div class="audio-meta-title">{{ t(sec.audioLabel) }}</div>
+                <div class="audio-wave-track">
+                  <span
+                    v-for="b in 28"
+                    :key="b"
+                    class="audio-wave-bar"
+                    :style="{ animationDelay: (b * 0.04) + 's' }"
+                  ></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Template 5: Unit Dot-Matrix Infographic Card (2016 Pokémon GO) -->
+          <article v-else-if="sec.template === 'unit-matrix-card'" class="event-card" :class="'cat-' + sec.cat">
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-date">{{ t(sec.date) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+
+            <div class="unit-matrix-panel">
+              <div class="um-title">{{ t(sec.matrixTitle) }}</div>
+              <div class="um-group">
+                <div class="um-legend">{{ t(sec.matrixLegendA) }}</div>
+                <div class="um-dots-grid">
+                  <span v-for="n in sec.dotsA" :key="'a-' + n" class="um-dot"></span>
+                </div>
+              </div>
+              <div class="um-group">
+                <div class="um-legend">{{ t(sec.matrixLegendB) }}</div>
+                <div class="um-dots-grid">
+                  <span v-for="n in sec.dotsB" :key="'b-' + n" class="um-diamond"></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Template 6: Multi-Chart Apache ECharts Section (2022 Switch & TCG Boom) -->
+          <article v-else-if="sec.template === 'echarts-card'" class="event-card echarts-wide-card" :class="'cat-' + sec.cat">
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-date">{{ t(sec.date) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+
+            <div class="charts-dual-grid">
+              <div class="chart-panel">
+                <div class="chart-panel-title">{{ t(sec.charts.chart1Title) }}</div>
+                <div id="echart-rpg" class="echart-box"></div>
+              </div>
+              <div class="chart-panel">
+                <div class="chart-panel-title">{{ t(sec.charts.chart2Title) }}</div>
+                <div id="echart-tcg" class="echart-box"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Template 7: Finale & Toggleable Architecture Credits -->
+          <article v-else-if="sec.template === 'finale-card'" class="event-card" :class="'cat-' + sec.cat">
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-date">{{ t(sec.date) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+
+            <div class="closing-quote">{{ t(sec.closingQuote) }}</div>
+
+            <div class="credits-footer">
+              <button class="credits-toggle-btn" @click="showCredits = !showCredits">
+                {{ lang === 'zh'
+                  ? (showCredits ? '收起原型技术说明 ▲' : '查看原型架构与数据替换说明 ▼')
+                  : (showCredits ? 'Hide Prototype Schema ▲' : 'View Prototype Architecture & Schema ▼') }}
+              </button>
+
+              <div v-if="showCredits" class="credits-drawer">
+                <h4>{{ sec.credits[lang].heading }}</h4>
+                <ul>
+                  <li v-for="(line, lIdx) in sec.credits[lang].roles" :key="lIdx">{{ line }}</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Default Template: Frosted Glass Card with 3-Column Metrics -->
+          <article v-else class="event-card" :class="'cat-' + sec.cat">
+            <div class="card-meta-row">
+              <span class="cat-badge" :class="sec.cat">{{ t(DATA.categories[sec.cat]) }}</span>
+              <span class="card-date">{{ t(sec.date) }}</span>
+              <span class="card-loc">⌖ {{ t(sec.location) }}</span>
+            </div>
+            <h3 class="card-title">{{ t(sec.title) }}</h3>
+            <p class="card-lead">{{ t(sec.summary) }}</p>
+            <p class="card-body">{{ t(sec.body) }}</p>
+
+            <div v-if="sec.metrics && sec.metrics.length" class="metrics-strip">
+              <div v-for="(m, mIdx) in sec.metrics" :key="mIdx" class="metric-box">
+                <div class="metric-val">{{ lang === 'en' ? m.valEn : m.val }}</div>
+                <div class="metric-lbl">{{ t(m.label) }}</div>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Local Self-Contained Vendor Engines (Zero CDN Latency) -->
+  <script src="./js/vendor/vue.global.prod.js"></script>
+  <script src="./js/vendor/three.min.js"></script>
+  <script src="./js/vendor/gsap.min.js"></script>
+  <script src="./js/vendor/ScrollTrigger.min.js"></script>
+  <script src="./js/vendor/echarts.min.js"></script>
+
+  <!-- Chronicle Dataset, Three.js Particle Engine & Main Vue App -->
+  <script src="./js/data.js"></script>
+  <script src="./js/three-hero.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
