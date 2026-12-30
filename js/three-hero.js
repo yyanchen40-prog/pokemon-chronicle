@@ -280,8 +280,8 @@ window.initHero3D = function (canvasContainerId, labelsContainerId, getLangFn) {
       let px = (tempVec.x * 0.5 + 0.5) * width;
       const py = (-tempVec.y * 0.5 + 0.5) * height;
       if (isNarrowMobile) {
-        // Keep labels strictly inside mobile viewport bounds with zero edge clipping
-        px = Math.max(66, Math.min(width - 66, px));
+        const halfW = (n.domTag.offsetWidth || 140) * 0.5 + 10;
+        px = Math.max(halfW, Math.min(width - halfW, px));
       }
       const margin = isNarrowMobile ? 12 : 40;
       const edgeFade = px < margin || px > width - margin ? 0.15 : 1;
