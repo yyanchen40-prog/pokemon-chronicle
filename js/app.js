@@ -104,7 +104,7 @@
 
   createApp({
     setup() {
-      const lang = ref("zh");
+      const lang = ref(window.__initialLang || "zh");
       const introDismissed = ref(false);
       const bgmOn = ref(false);
       const isPlayingSample = ref(false);
@@ -159,6 +159,8 @@
 
       function enterArchive(enableAudio = false) {
         introDismissed.value = true;
+        const bootEl = document.getElementById("boot-intro");
+        if (bootEl) bootEl.classList.add("is-dismissed");
         if (enableAudio && !bgmOn.value) {
           bgmOn.value = true;
           SoundEngine.startBgm();
@@ -169,10 +171,17 @@
         window.scrollTo(0, 0);
         timelineVisible.value = false;
         introDismissed.value = false;
+        const bootEl = document.getElementById("boot-intro");
+        if (bootEl) {
+          bootEl.classList.remove("is-dismissed");
+          if (window.__bootSetLang) window.__bootSetLang(lang.value);
+        }
       }
 
       function toggleLang() {
-        lang.value = lang.value === "zh" ? "en" : "zh";
+        const next = lang.value === "zh" ? "en" : "zh";
+        lang.value = next;
+        if (window.__bootSetLang) window.__bootSetLang(next);
       }
 
       function setLang(l) {
@@ -434,8 +443,14 @@
       }
 
       onMounted(() => {
-        window.__vueMounted = true;
+        window.__vueSetLang = (l) => {
+          lang.value = l;
+        };
+        window.__vueEnter = () => {
+          enterArchive(true);
+        };
         if (window.__pendingEnter) {
+          window.__pendingEnter = false;
           enterArchive(true);
         }
         // WeChat built-in browser (WKWebView / XWeb) audio unlock hook

@@ -9,12 +9,81 @@
   <meta property="og:image" content="./img/bg-2026.jpg" />
   <title>宝可梦三十年编年史 (1996–2026) | ARCHIVE // PKMN-30</title>
   <style>[v-cloak]{display:none !important;}</style>
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=3" />
 </head>
 <body>
-  <div id="app">
-    <!-- 1. Fixed Crossfading Dark Archival Backdrop Stage (lazy-rendered only after entering archive) -->
-    <div class="backdrop-stage" v-cloak>
+  <!-- Pure Static Instant-Paint Intro Curtain (Outside #app = ZERO {{ }} flash on any network speed!) -->
+  <section class="intro-curtain" id="boot-intro">
+    <div class="intro-top-bar">
+      <div class="brand-code">
+        <span class="pulse-dot"></span>
+        <span>ARCHIVE // PKMN-30</span>
+      </div>
+      <div class="intro-lang-switch">
+        <button class="lang-pill active" id="boot-btn-zh" onclick="window.__bootSetLang('zh')">中文</button>
+        <button class="lang-pill" id="boot-btn-en" onclick="window.__bootSetLang('en')">English</button>
+      </div>
+    </div>
+
+    <div class="intro-center">
+      <div class="intro-giant-num">$150,000,000,000</div>
+      <div class="intro-sub-num">1996 — 2026 · 1,025 SPECIES</div>
+      <h1 class="intro-title" id="boot-title">从掌机微光到世界第一IP：宝可梦三十年编年史</h1>
+      <p class="intro-desc" id="boot-desc">1996 年两台 Game Boy 之间的一根通信连接线，如何演化为累计营收突破 1500 亿美元、跨越九个世代的全球文化基础设施？</p>
+      <button class="enter-archive-btn" id="boot-enter-btn" onclick="window.__bootEnter()">
+        <span id="boot-enter-txt">点击进入档案</span>
+        <span>→</span>
+      </button>
+    </div>
+
+    <div class="intro-foot-note">
+      INTERACTIVE DATA CHRONICLE · 1996 — 2026
+    </div>
+  </section>
+
+  <script>
+    window.__initialLang = "zh";
+    window.__bootCopy = {
+      zh: {
+        title: "从掌机微光到世界第一IP：宝可梦三十年编年史",
+        desc: "1996 年两台 Game Boy 之间的一根通信连接线，如何演化为累计营收突破 1500 亿美元、跨越九个世代的全球文化基础设施？",
+        btn: "点击进入档案",
+        loading: "正在唤醒档案..."
+      },
+      en: {
+        title: "From Monochrome Pixels to #1 Global IP: 30 Years of Pokémon",
+        desc: "How a link cable between two 8-bit handhelds evolved into a $150B+, nine-generation global cultural infrastructure.",
+        btn: "ENTER ARCHIVE",
+        loading: "LOADING ARCHIVE..."
+      }
+    };
+    window.__bootSetLang = function (l) {
+      window.__initialLang = l;
+      var c = window.__bootCopy[l] || window.__bootCopy.zh;
+      document.getElementById("boot-title").textContent = c.title;
+      document.getElementById("boot-desc").textContent = c.desc;
+      if (!window.__pendingEnter) {
+        document.getElementById("boot-enter-txt").textContent = c.btn;
+      }
+      document.getElementById("boot-btn-zh").className = "lang-pill" + (l === "zh" ? " active" : "");
+      document.getElementById("boot-btn-en").className = "lang-pill" + (l === "en" ? " active" : "");
+      if (window.__vueSetLang) window.__vueSetLang(l);
+    };
+    window.__bootEnter = function () {
+      if (window.__vueEnter) {
+        document.getElementById("boot-intro").classList.add("is-dismissed");
+        window.__vueEnter();
+      } else {
+        window.__pendingEnter = true;
+        var c = window.__bootCopy[window.__initialLang] || window.__bootCopy.zh;
+        document.getElementById("boot-enter-txt").textContent = c.loading;
+      }
+    };
+  </script>
+
+  <div id="app" v-cloak>
+    <!-- 1. Fixed Crossfading Dark Archival Backdrop Stage -->
+    <div class="backdrop-stage">
       <div
         v-for="bgUrl in (introDismissed ? uniqueBackdrops : [])"
         :key="bgUrl"
@@ -26,37 +95,8 @@
     </div>
     <div class="wireframe-mesh"></div>
 
-    <!-- 2. Pre-Entry Giant Number Intro Curtain (Pre-rendered Chinese fallback = ZERO {{ }} flash on slow 5G!) -->
-    <section class="intro-curtain" id="static-intro-curtain" :class="{ 'is-dismissed': introDismissed }">
-      <div class="intro-top-bar">
-        <div class="brand-code">
-          <span class="pulse-dot"></span>
-          <span v-text="DATA.meta.brandCode">ARCHIVE // PKMN-30</span>
-        </div>
-        <div class="intro-lang-switch">
-          <button class="lang-pill" :class="{ active: lang === 'zh' }" @click="setLang('zh')">中文</button>
-          <button class="lang-pill" :class="{ active: lang === 'en' }" @click="setLang('en')">English</button>
-        </div>
-      </div>
-
-      <div class="intro-center">
-        <div class="intro-giant-num" v-text="DATA.meta.introBigNumber">$150,000,000,000</div>
-        <div class="intro-sub-num" v-text="DATA.meta.introSubNumber">1996 — 2026 · 1,025 SPECIES</div>
-        <h1 class="intro-title" v-text="t(DATA.meta.title)">从掌机微光到世界第一IP：宝可梦三十年编年史</h1>
-        <p class="intro-desc" v-text="t(DATA.meta.subtitle)">1996 年两台 Game Boy 之间的一根通信连接线，如何演化为累计营收突破 1500 亿美元、跨越九个世代的全球文化基础设施？</p>
-        <button class="enter-archive-btn" id="static-enter-btn" onclick="if(!window.__vueMounted){window.__pendingEnter=true;this.querySelector('span').textContent='正在唤醒档案...';}" @click="enterArchive(true)">
-          <span v-text="t(DATA.meta.enterBtn)">点击进入档案</span>
-          <span>→</span>
-        </button>
-      </div>
-
-      <div class="intro-foot-note">
-        INTERACTIVE DATA CHRONICLE · 1996 — 2026
-      </div>
-    </section>
-
     <!-- 3. Persistent Top Navigation Bar -->
-    <header class="top-nav" v-cloak v-show="introDismissed">
+    <header class="top-nav" v-show="introDismissed">
       <div class="nav-brand" @click="reopenIntro">
         <div class="brand-code">
           <span class="pulse-dot"></span>
@@ -82,7 +122,7 @@
     </header>
 
     <!-- 4. Top-Left Live Contextual Info Panel (CGTN .info-panel) -->
-    <aside class="info-panel" v-cloak v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
+    <aside class="info-panel" v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
       <div class="info-panel-top">
         <span class="cat-badge" :class="activeSection.cat">{{ t(activeCategory) }}</span>
         <span class="info-date">{{ t(activeSection.date) }}</span>
@@ -95,7 +135,7 @@
     </aside>
 
     <!-- 5. Left Collapsible Vertical Year Timeline (CGTN .time-wrap) -->
-    <nav class="timeline-rail" id="timeline-rail" v-cloak v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
+    <nav class="timeline-rail" id="timeline-rail" v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
       <div
         v-for="grp in yearGroups"
         :key="grp.year"
@@ -121,7 +161,7 @@
     </nav>
 
     <!-- 6. Main Scrollable Narrative -->
-    <main v-cloak>
+    <main>
       <!-- Prelude A: Three.js WebGL 3D Multi-Stream Particle Helix -->
       <section class="hero-3d-section" id="hero-section">
         <div id="hero-canvas"></div>
@@ -402,9 +442,9 @@
 
   <!-- Core Lightweight Boot (Vue 54KB + Data + App mount IMMEDIATELY without waiting for 3D/Chart engines!) -->
   <script src="./js/vendor/vue.global.prod.js"></script>
-  <script src="./js/data.js"></script>
-  <script src="./js/three-hero.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/data.js?v=3"></script>
+  <script src="./js/three-hero.js?v=3"></script>
+  <script src="./js/app.js?v=3"></script>
 
   <!-- Heavy Visualization Engines Loaded Asynchronously in Background (Non-Blocking on Mobile 5G) -->
   <script defer src="./js/vendor/gsap.min.js" onload="window.__onGsapLoaded && window.__onGsapLoaded()"></script>
