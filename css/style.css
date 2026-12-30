@@ -146,11 +146,13 @@ body {
 .brand-code {
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pulse-dot {
@@ -180,6 +182,8 @@ body {
   border-radius: 999px;
   font-size: 12px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.22s ease;
 }
 
@@ -321,6 +325,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1363,31 +1369,54 @@ main {
 }
 
 @media (max-width: 820px) {
+  .intro-curtain {
+    padding: 24px 18px 32px;
+  }
+  .intro-giant-num {
+    font-size: clamp(1.65rem, 8.2vw, 2.6rem);
+    letter-spacing: 0.01em;
+  }
+  .intro-sub-num {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+  }
   .top-nav {
-    height: 54px;
-    padding: 0 14px;
+    height: 52px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .top-nav .brand-code {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    gap: 6px;
+  }
+  .nav-controls {
+    gap: 6px;
   }
   .nav-btn {
-    height: 30px;
-    padding: 0 10px;
+    height: 28px;
+    padding: 0 9px;
     font-size: 11px;
+    gap: 5px;
   }
   .nav-title-short {
     display: none;
   }
   /* Convert left sidebar timeline into a sleek horizontal WeChat mobile top bar */
   .timeline-rail {
-    top: 54px;
+    top: 52px;
     left: 0;
     right: 0;
+    width: 100vw;
+    max-width: 100%;
     transform: none;
     flex-direction: row;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     padding: 8px 14px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    background: rgba(5, 6, 8, 0.88);
+    background: rgba(5, 6, 8, 0.9);
     border-bottom: 1px solid var(--border-subtle);
     backdrop-filter: blur(12px);
   }

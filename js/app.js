@@ -118,6 +118,7 @@
       let hero3DCtrl = null;
       let chartRpg = null;
       let chartTcg = null;
+      let gsapInitialized = false;
 
       const t = (obj) => {
         if (!obj) return "";
@@ -312,11 +313,11 @@
       }
 
       function setupScrollAnimations() {
+        if (gsapInitialized) return;
         if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
-          macroBarsTriggered.value = true;
-          timelineVisible.value = true;
           return;
         }
+        gsapInitialized = true;
         gsap.registerPlugin(ScrollTrigger);
 
         // Trigger macro comparison horizontal bars
@@ -413,7 +414,30 @@
         });
       });
 
+      // Auto-center active year pill inside mobile horizontal timeline bar
+      watch(activeYear, () => {
+        nextTick(() => {
+          const rail = document.getElementById("timeline-rail");
+          if (!rail || window.innerWidth > 820) return;
+          const activeEl = rail.querySelector(".tl-year-group.is-active");
+          if (activeEl) {
+            const targetLeft = activeEl.offsetLeft - rail.clientWidth / 2 + activeEl.clientWidth / 2;
+            rail.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+          }
+        });
+      });
+
+      function tryInitThree() {
+        if (!hero3DCtrl && typeof THREE !== "undefined" && typeof window.initHero3D === "function") {
+          hero3DCtrl = window.initHero3D("hero-canvas", "hero-labels", () => lang.value);
+        }
+      }
+
       onMounted(() => {
+        window.__vueMounted = true;
+        if (window.__pendingEnter) {
+          enterArchive(true);
+        }
         // WeChat built-in browser (WKWebView / XWeb) audio unlock hook
         document.addEventListener(
           "WeixinJSBridgeReady",
@@ -423,10 +447,28 @@
           false
         );
 
-        hero3DCtrl = window.initHero3D("hero-canvas", "hero-labels", () => lang.value);
+        // Hook progressive background script loaders so Vue mounts immediately on slow 5G
+        window.__onThreeLoaded = () => tryInitThree();
+        window.__onEchartsLoaded = () => nextTick(() => renderECharts());
+        window.__onGsapLoaded = () => nextTick(() => setupScrollAnimations());
+
+        tryInitThree();
         nextTick(() => {
           renderECharts();
           setupScrollAnimations();
+
+          // Fallback scroll listener in case GSAP is still downloading on slow mobile network
+          window.addEventListener(
+            "scroll",
+            () => {
+              if (!gsapInitialized) {
+                if (window.scrollY > window.innerHeight * 0.45) macroBarsTriggered.value = true;
+                if (window.scrollY > window.innerHeight * 1.35) timelineVisible.value = true;
+              }
+            },
+            { passive: true }
+          );
+
           window.addEventListener("resize", () => {
             if (chartRpg) chartRpg.resize();
             if (chartTcg) chartTcg.resize();

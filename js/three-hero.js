@@ -14,7 +14,7 @@ window.initHero3D = function (canvasContainerId, labelsContainerId, getLangFn) {
   scene.fog = new THREE.FogExp2(0x050608, 0.018);
 
   const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 300);
-  const getBaseCameraZ = () => (width < 768 ? 48 : 34);
+  const getBaseCameraZ = () => (width < 640 ? 64 : width < 960 ? 44 : 34);
   camera.position.set(0, 3.5, getBaseCameraZ());
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -262,9 +262,10 @@ window.initHero3D = function (canvasContainerId, labelsContainerId, getLangFn) {
 
     // Project 3D generation anchors to 2D HUD overlays (declutter odd intermediate tags on narrow phones)
     const isNarrowMobile = width < 640;
+    const mobileKeepSet = { 0: true, 3: true, 5: true, 8: true };
     anchorNodes.forEach((n, idx) => {
       if (!n.domTag) return;
-      if (isNarrowMobile && idx % 2 === 1) {
+      if (isNarrowMobile && !mobileKeepSet[idx]) {
         n.domTag.style.opacity = "0";
         return;
       }
@@ -276,9 +277,13 @@ window.initHero3D = function (canvasContainerId, labelsContainerId, getLangFn) {
         n.domTag.style.opacity = "0";
         return;
       }
-      const px = (tempVec.x * 0.5 + 0.5) * width;
+      let px = (tempVec.x * 0.5 + 0.5) * width;
       const py = (-tempVec.y * 0.5 + 0.5) * height;
-      const margin = isNarrowMobile ? 16 : 40;
+      if (isNarrowMobile) {
+        // Keep labels strictly inside mobile viewport bounds with zero edge clipping
+        px = Math.max(66, Math.min(width - 66, px));
+      }
+      const margin = isNarrowMobile ? 12 : 40;
       const edgeFade = px < margin || px > width - margin ? 0.15 : 1;
       n.domTag.style.opacity = String(edgeFade * (1 - scrollProgress * 0.85));
       n.domTag.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;

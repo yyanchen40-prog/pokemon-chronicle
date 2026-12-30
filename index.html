@@ -8,18 +8,15 @@
   <meta property="og:description" content="从掌机微光到世界第一IP：跨越九个世代的 3D 粒子流与编年史互动专题。" />
   <meta property="og:image" content="./img/bg-2026.jpg" />
   <title>宝可梦三十年编年史 (1996–2026) | ARCHIVE // PKMN-30</title>
+  <style>[v-cloak]{display:none !important;}</style>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <!-- Hidden thumbnail hint for WeChat in-app link sharing -->
-  <div style="position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;">
-    <img src="./img/bg-2026.jpg" alt="宝可梦三十年编年史" />
-  </div>
   <div id="app">
-    <!-- 1. Fixed Crossfading Dark Archival Backdrop Stage -->
-    <div class="backdrop-stage">
+    <!-- 1. Fixed Crossfading Dark Archival Backdrop Stage (lazy-rendered only after entering archive) -->
+    <div class="backdrop-stage" v-cloak>
       <div
-        v-for="bgUrl in uniqueBackdrops"
+        v-for="bgUrl in (introDismissed ? uniqueBackdrops : [])"
         :key="bgUrl"
         class="backdrop-layer"
         :class="{ 'is-active': activeBackdrop === bgUrl }"
@@ -29,12 +26,12 @@
     </div>
     <div class="wireframe-mesh"></div>
 
-    <!-- 2. Pre-Entry Giant Number Intro Curtain (CGTN .loading-wrap + .intro-wrap) -->
-    <section class="intro-curtain" :class="{ 'is-dismissed': introDismissed }">
+    <!-- 2. Pre-Entry Giant Number Intro Curtain (Pre-rendered Chinese fallback = ZERO {{ }} flash on slow 5G!) -->
+    <section class="intro-curtain" id="static-intro-curtain" :class="{ 'is-dismissed': introDismissed }">
       <div class="intro-top-bar">
         <div class="brand-code">
           <span class="pulse-dot"></span>
-          <span>{{ DATA.meta.brandCode }}</span>
+          <span v-text="DATA.meta.brandCode">ARCHIVE // PKMN-30</span>
         </div>
         <div class="intro-lang-switch">
           <button class="lang-pill" :class="{ active: lang === 'zh' }" @click="setLang('zh')">中文</button>
@@ -43,23 +40,23 @@
       </div>
 
       <div class="intro-center">
-        <div class="intro-giant-num">{{ DATA.meta.introBigNumber }}</div>
-        <div class="intro-sub-num">{{ DATA.meta.introSubNumber }}</div>
-        <h1 class="intro-title">{{ t(DATA.meta.title) }}</h1>
-        <p class="intro-desc">{{ t(DATA.meta.subtitle) }}</p>
-        <button class="enter-archive-btn" @click="enterArchive(true)">
-          <span>{{ t(DATA.meta.enterBtn) }}</span>
+        <div class="intro-giant-num" v-text="DATA.meta.introBigNumber">$150,000,000,000</div>
+        <div class="intro-sub-num" v-text="DATA.meta.introSubNumber">1996 — 2026 · 1,025 SPECIES</div>
+        <h1 class="intro-title" v-text="t(DATA.meta.title)">从掌机微光到世界第一IP：宝可梦三十年编年史</h1>
+        <p class="intro-desc" v-text="t(DATA.meta.subtitle)">1996 年两台 Game Boy 之间的一根通信连接线，如何演化为累计营收突破 1500 亿美元、跨越九个世代的全球文化基础设施？</p>
+        <button class="enter-archive-btn" id="static-enter-btn" onclick="if(!window.__vueMounted){window.__pendingEnter=true;this.querySelector('span').textContent='正在唤醒档案...';}" @click="enterArchive(true)">
+          <span v-text="t(DATA.meta.enterBtn)">点击进入档案</span>
           <span>→</span>
         </button>
       </div>
 
       <div class="intro-foot-note">
-        INTERACTIVE DATA CHRONICLE PROTOTYPE · THREE.JS + GSAP + ECHARTS
+        INTERACTIVE DATA CHRONICLE · 1996 — 2026
       </div>
     </section>
 
     <!-- 3. Persistent Top Navigation Bar -->
-    <header class="top-nav" v-show="introDismissed">
+    <header class="top-nav" v-cloak v-show="introDismissed">
       <div class="nav-brand" @click="reopenIntro">
         <div class="brand-code">
           <span class="pulse-dot"></span>
@@ -85,7 +82,7 @@
     </header>
 
     <!-- 4. Top-Left Live Contextual Info Panel (CGTN .info-panel) -->
-    <aside class="info-panel" v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
+    <aside class="info-panel" v-cloak v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
       <div class="info-panel-top">
         <span class="cat-badge" :class="activeSection.cat">{{ t(activeCategory) }}</span>
         <span class="info-date">{{ t(activeSection.date) }}</span>
@@ -98,7 +95,7 @@
     </aside>
 
     <!-- 5. Left Collapsible Vertical Year Timeline (CGTN .time-wrap) -->
-    <nav class="timeline-rail" v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
+    <nav class="timeline-rail" id="timeline-rail" v-cloak v-show="introDismissed" :class="{ 'is-visible': timelineVisible }">
       <div
         v-for="grp in yearGroups"
         :key="grp.year"
@@ -124,7 +121,7 @@
     </nav>
 
     <!-- 6. Main Scrollable Narrative -->
-    <main>
+    <main v-cloak>
       <!-- Prelude A: Three.js WebGL 3D Multi-Stream Particle Helix -->
       <section class="hero-3d-section" id="hero-section">
         <div id="hero-canvas"></div>
@@ -403,16 +400,16 @@
     </main>
   </div>
 
-  <!-- Local Self-Contained Vendor Engines (Zero CDN Latency) -->
+  <!-- Core Lightweight Boot (Vue 54KB + Data + App mount IMMEDIATELY without waiting for 3D/Chart engines!) -->
   <script src="./js/vendor/vue.global.prod.js"></script>
-  <script src="./js/vendor/three.min.js"></script>
-  <script src="./js/vendor/gsap.min.js"></script>
-  <script src="./js/vendor/ScrollTrigger.min.js"></script>
-  <script src="./js/vendor/echarts.min.js"></script>
-
-  <!-- Chronicle Dataset, Three.js Particle Engine & Main Vue App -->
   <script src="./js/data.js"></script>
   <script src="./js/three-hero.js"></script>
   <script src="./js/app.js"></script>
+
+  <!-- Heavy Visualization Engines Loaded Asynchronously in Background (Non-Blocking on Mobile 5G) -->
+  <script defer src="./js/vendor/gsap.min.js" onload="window.__onGsapLoaded && window.__onGsapLoaded()"></script>
+  <script defer src="./js/vendor/ScrollTrigger.min.js" onload="window.__onGsapLoaded && window.__onGsapLoaded()"></script>
+  <script defer src="./js/vendor/three.min.js" onload="window.__onThreeLoaded && window.__onThreeLoaded()"></script>
+  <script defer src="./js/vendor/echarts.min.js" onload="window.__onEchartsLoaded && window.__onEchartsLoaded()"></script>
 </body>
 </html>
